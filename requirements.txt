@@ -1,0 +1,23 @@
+# Core dependencies
+requests>=2.31.0
+python-dotenv>=1.0.0
+asyncio-throttle>=1.0.2
+
+# Ollama client
+ollama>=0.3.0
+
+# UI Framework (using tkinter built-in for now, but keeping options)
+# PyQt6>=6.5.0  # Alternative modern UI
+# PySide6>=6.5.0  # Alternative modern UI
+
+# Development and testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+
+# Optional utilities
+aiohttp>=3.8.0
+colorama>=0.4.6  # For colored console output
+markdown>=3.5.0  # For markdown rendering in chat
+
+# Building executable
+pyinstaller>=5.13.0

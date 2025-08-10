@@ -1,0 +1,16 @@
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+markers = [
+    "unit: marks tests as unit tests (deselect with '-m \"not unit\"')",
+    "integration: marks tests as integration tests (deselect with '-m \"not integration\"')",
+    "async: marks tests as async tests",
+    "config: marks tests related to configuration",
+    "models: marks tests related to model clients",
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')"
+]
