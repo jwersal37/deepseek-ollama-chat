@@ -6,12 +6,14 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from typing import Optional
 import sys
+import logging
 from pathlib import Path
 
 # Add src to path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from config.settings import get_config, reload_config
+from ui.themes import get_theme_manager
 
 
 class SettingsDialog:
@@ -22,6 +24,9 @@ class SettingsDialog:
         self.parent = parent
         self.config = get_config()
         self.result = None
+        
+        # Get theme manager
+        self.theme_manager = get_theme_manager()
         
         # Create dialog window
         self.dialog = tk.Toplevel(parent)
@@ -39,6 +44,9 @@ class SettingsDialog:
         # Setup UI
         self.create_widgets()
         self.load_current_settings()
+        
+        # Apply current theme
+        self.theme_manager._apply_theme_recursive(self.dialog)
         
         # Handle window close
         self.dialog.protocol("WM_DELETE_WINDOW", self.on_cancel)
@@ -163,13 +171,21 @@ class SettingsDialog:
         # Theme
         ttk.Label(general_frame, text="Theme:").grid(row=1, column=0, sticky=tk.W, padx=5, pady=5)
         self.default_theme = tk.StringVar(value=self.config.default_theme)
+        
+        # Get available themes from theme manager
+        theme_manager = get_theme_manager()
+        available_themes = theme_manager.get_available_themes()
+        
         theme_combo = ttk.Combobox(
             general_frame,
             textvariable=self.default_theme,
-            values=["light", "dark"],
+            values=available_themes,
             state="readonly"
         )
         theme_combo.grid(row=1, column=1, padx=5, pady=5, sticky=tk.W)
+        
+        # Bind theme change for live preview
+        theme_combo.bind('<<ComboboxSelected>>', self.on_theme_preview)
         
         # Debug Mode
         self.debug_mode = tk.BooleanVar(value=self.config.debug)
@@ -409,6 +425,18 @@ class SettingsDialog:
         )
         
         return True
+    
+    def on_theme_preview(self, event=None):
+        """Handle theme selection for live preview."""
+        try:
+            selected_theme = self.default_theme.get()
+            if selected_theme:
+                theme_manager = get_theme_manager()
+                theme_manager.set_theme(selected_theme)
+                # Apply theme to this dialog using recursive method
+                theme_manager._apply_theme_recursive(self.dialog)
+        except Exception as e:
+            logging.error(f"Error previewing theme: {e}")
         
     def on_ok(self):
         """Handle OK button."""

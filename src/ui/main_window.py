@@ -22,6 +22,7 @@ from config.settings import get_config
 from models.model_manager import ModelManager, get_model_manager
 from models.base_client import ChatMessage, ModelProvider
 from utils.logging_config import setup_logging, log_chat, log_performance, log_provider_switch, log_user_action, log_error
+from ui.themes import get_theme_manager, initialize_theme_system
 
 
 class ChatWindow:
@@ -35,6 +36,13 @@ class ChatWindow:
         self.config = get_config()
         self.model_manager = get_model_manager()
         
+        # Initialize theme system
+        initialize_theme_system(self.config.theme_config_path)
+        self.theme_manager = get_theme_manager()
+        
+        # Set initial theme from config
+        self.theme_manager.set_theme(self.config.default_theme)
+        
         # Chat history
         self.chat_history: List[ChatMessage] = []
         
@@ -45,7 +53,10 @@ class ChatWindow:
         self.root = tk.Tk()
         self.setup_window()
         self.create_widgets()
-        self.setup_styles()
+        self.apply_theme()
+        
+        # Register for theme changes
+        self.theme_manager.register_theme_change_callback(self.on_theme_changed)
         
         # Initialize model manager in background
         self.init_task = None
@@ -72,27 +83,34 @@ class ChatWindow:
         # Handle window closing
         self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
         
+    def apply_theme(self):
+        """Apply current theme to all UI components."""
+        if not self.theme_manager:
+            return
+            
+        # Apply theme to main window
+        self.theme_manager.apply_theme_to_window(self.root)
+        
+        # Apply theme to specific components if they exist
+        if hasattr(self, 'chat_display'):
+            self.theme_manager.apply_theme_to_widget(self.chat_display, 'scrolledtext')
+        if hasattr(self, 'user_input'):
+            self.theme_manager.apply_theme_to_widget(self.user_input, 'entry')
+        if hasattr(self, 'send_button'):
+            self.theme_manager.apply_theme_to_widget(self.send_button, 'button')
+            
+        # Force update
+        self.root.update_idletasks()
+        
+    def on_theme_changed(self, new_theme):
+        """Handle theme change events."""
+        logging.info(f"Theme changed to: {new_theme.name}")
+        self.apply_theme()
+    
     def setup_styles(self):
-        """Setup UI styles and themes."""
-        style = ttk.Style()
-        
-        # Configure colors based on theme
-        if self.config.default_theme == "dark":
-            bg_color = "#2d2d2d"
-            fg_color = "#ffffff"
-            entry_bg = "#404040"
-            button_bg = "#505050"
-        else:
-            bg_color = "#ffffff"
-            fg_color = "#000000"
-            entry_bg = "#ffffff"
-            button_bg = "#f0f0f0"
-        
-        self.root.configure(bg=bg_color)
-        
-        # Configure ttk styles
-        style.configure("Chat.TFrame", background=bg_color)
-        style.configure("Toolbar.TFrame", background=button_bg)
+        """Setup UI styles and themes (legacy method - now uses theme system)."""
+        # This method now delegates to the theme system
+        self.apply_theme()
         
     def create_widgets(self):
         """Create and arrange GUI widgets."""

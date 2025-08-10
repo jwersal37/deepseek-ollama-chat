@@ -114,8 +114,15 @@ class Config:
     
     @property
     def default_theme(self) -> str:
-        """Default UI theme (light/dark)."""
-        return os.getenv("DEFAULT_THEME", "light")
+        """Default UI theme (Light/Dark)."""
+        theme = os.getenv("DEFAULT_THEME", "light").lower()
+        # Convert to proper case for our theme system
+        return "Light" if theme == "light" else "Dark" if theme == "dark" else "Light"
+    
+    @property
+    def theme_config_path(self) -> Path:
+        """Path to theme configuration file."""
+        return self.project_root / "logs" / "theme_config.json"
     
     # Model Settings
     @property
@@ -178,8 +185,8 @@ class Config:
         if self.default_provider not in ["ollama", "deepseek"]:
             issues.append("DEFAULT_PROVIDER must be 'ollama' or 'deepseek'")
         
-        if self.default_theme not in ["light", "dark"]:
-            warnings.append("DEFAULT_THEME should be 'light' or 'dark', falling back to 'light'")
+        if self.default_theme not in ["Light", "Dark"]:
+            warnings.append("DEFAULT_THEME should be 'light' or 'dark', falling back to 'Light'")
         
         return {
             "valid": len(issues) == 0,
