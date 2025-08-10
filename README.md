@@ -45,7 +45,7 @@ A Python Windows desktop application for chatting with AI models through both De
 
 5. **Run the application**
    ```bash
-   python src/main.py
+   python test_gui.py
    ```
 
 ## Configuration
@@ -114,6 +114,13 @@ Full test suite including:
 - ✅ **v1.0**: Core chat functionality with dual model support
 
 ## Troubleshooting
+
+### Launching the Application
+If you have trouble starting the app:
+1. **Use the working command**: `python test_gui.py`
+2. **Ensure you're in the project directory**: `cd deepseek-ollama-chat`
+3. **Check virtual environment is active**: You should see `(venv)` in your prompt
+4. **Verify dependencies**: Run `pip install -r requirements.txt`
 
 ### Response Quality Issues
 If you're getting incomplete responses from Ollama (especially with reasoning models):
